@@ -7,10 +7,8 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import com.v7878.unsafe.Reflection.getDeclaredMethod
 import icu.nullptr.hidemyapplist.common.OSUtils
-import org.frknkrc44.hma_oss.zygote.service.SystemServerHook
+import org.frknkrc44.hma_oss.zygote.service.SystemServerHook.classLoader
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
-import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstWithType
-import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackageNameFromPackageSettings
 import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackagesForUidLocal
@@ -19,7 +17,7 @@ import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.APPS_FILTER_IMPL_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_ENGINE_CLASS
-import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.PERMISSION_MANAGER_SERVICE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.IPACKAGE_MANAGER_BASE_CLASS
 import java.lang.reflect.Method
 
 @SuppressLint("PrivateApi")
@@ -29,7 +27,7 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
 
     protected open val getPackagesForUidMethod: Method by lazy {
         getDeclaredMethod(
-            SystemServerHook.classLoader!!.loadClass(COMPUTER_CLASS),
+            classLoader.loadClass(COMPUTER_CLASS),
             "getPackagesForUid",
             Int::class.java,
         )
@@ -37,9 +35,22 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
 
     @Suppress("UNCHECKED_CAST")
     override fun load() {
-        logI(TAG) { "Load hook" }
-
         hooker.apply {
+            if (Build.VERSION.SDK_INT >= 35) {
+                hookBefore(IPACKAGE_MANAGER_BASE_CLASS, "checkUidPermission", 2) { _, frame, result ->
+                    val callerUid = Binder.getCallingUid()
+                    val targetUid = frame.getArgument(2) as? Int
+                    val snapshot = config
+                    if (UidPermissionVisibility.shouldDeny(
+                            callerUid, targetUid, snapshot.uidFilterEnabled, snapshot.uidFilterRevision,
+                            { !pms.getPackagesForUid(targetUid!!).isNullOrEmpty() },
+                            { getPackagesForUidLocal(pms, callerUid).any { it in snapshot.scope } },
+                        )) {
+                        result.result = PackageManager.PERMISSION_DENIED
+                    }
+                }
+            }
+
             // Samsung related fix
             if (OSUtils.isSamsung()) {
                 hookAfter(
@@ -113,29 +124,16 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                     { frame.getArgument(2) as? Int },
                     { getPackageNameFromPackageSettings(frame.getArgument(4)) },
                     { _, it ->
-                        binderLocalScope {
-                            getPackagesForUidMethod.invoke(frame.getArgument(1), it) as? Array<String>
-                        }
+                        getPackagesForUidCE(frame.getArgument(1) /* CE */, it)
                     },
                     true,
                 )
             }
-
-            hookBefore(
-                arrayOf(COMPUTER_ENGINE_CLASS, PERMISSION_MANAGER_SERVICE_CLASS),
-                arrayOf("checkUidPermission"),
-            ) { methodName, frame, returnValue ->
-                val uid = frame.dumpArgs().firstWithType<Int>()
-
-                applyPackageHiding(
-                    methodName,
-                    returnValue,
-                    { Binder.getCallingUid() },
-                    { getPackagesForUidLocal(pms, uid).firstOrNull() },
-                    ::getPackagesForUidLocal,
-                    PackageManager.PERMISSION_DENIED
-                )
-            }
         }
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    protected fun getPackagesForUidCE(ce: Any?, uid: Int) = binderLocalScope {
+        getPackagesForUidMethod.invoke(ce, uid) as? Array<String>
     }
 }

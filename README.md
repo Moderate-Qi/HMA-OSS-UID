@@ -2,7 +2,7 @@
 
 在 HMA-OSS 中集成 UID 过滤，让应用列表隐藏和 UID 查询隐藏共同使用一套规则。选择作用应用、配置隐藏列表后，UID 过滤自动跟随，管理起来更直接。
 
-基于版本：**oss-177**。增强维护：[Moderate-Qi](https://github.com/Moderate-Qi)。
+基于版本：**HMA-OSS future `cffe9e36`**。增强维护：[Moderate-Qi](https://github.com/Moderate-Qi)。
 
 ## 相比原版增加
 
@@ -15,16 +15,18 @@
 
 ## 上游更新
 
-当前底包为正式版 `oss-177`，同步 Android 17 QPR3 Beta 4 适配、应用独立设置、图标与日志改进。配置版本更新至 95，UID3.1 过滤、默认开启、开机恢复和管理器配置迁移功能继续沿用。刷入时集中修复当前配置与日志的权限，保留 UID 历史快照。
+当前底包为官方 `future` 分支提交 `cffe9e36`，集成 UID 4.0 的权限查询可见性处理。UID 过滤开关直接位于设置页，状态显示已配置应用数；原有规则联动、开机恢复和管理器配置迁移继续保留。
 
 ## 使用方式
 
-1. 从本仓库 Releases 下载 `HMA-OSS-177-UID3.1-arm64.zip`，在 SukiSU Ultra 中刷入并重启。
+1. 从本仓库 Releases 下载 `HMA-OSS-UID4.0-arm64.zip`，在 SukiSU Ultra 中刷入并重启。
 2. 打开配套 HMA 管理器，按日常需求设置作用应用和隐藏列表。
-3. 在“UID 过滤”页面查看开关与规则状态，`READY` 表示规则已生成。
+3. 在设置页直接操作“UID 过滤”开关，并查看开关下方的状态提示。
 4. 调整 UID 开关或规则后，重新打开相关作用应用。
 
-## 实测环境
+## 历史实测环境与截图
+
+以下环境及截图来自历史版本；UID 4.0 已由维护者在自己的设备上实测。
 
 小米 14 Ultra，HyperOS 3.0.5.0，Android 16，SukiSU Ultra v4.3.0 / 41131-6（LKM），Zygisk Next 1.5.2（864），LSPosed 2.2.1（7912）。系统原始安全补丁日期为 2025-11-01。
 
@@ -72,7 +74,7 @@
 
 ## 来源、版权与许可证
 
-上游项目：[oss-177；frknkrc44、Kr328、Vladimir Kozelkov 及原项目贡献者](https://github.com/frknkrc44/HMA-OSS)。功能增强、集成和文档由 Moderate-Qi 维护，保留原作者署名与第三方版权记录。
+上游项目：[future cffe9e36；frknkrc44、Kr328、Vladimir Kozelkov 及原项目贡献者](https://github.com/frknkrc44/HMA-OSS)。功能增强、集成和文档由 Moderate-Qi 维护，保留原作者署名与第三方版权记录。
 
 [AGPL-3.0](LICENSE.md)，UID 与 Loader 组件分别保留 [Apache-2.0](uid-native/UID-LICENSE) 和 [MIT](uid-native/LOADER-LICENSE)。具体修改、来源和构建入口见 [CHANGELOG_LOCAL.md](CHANGELOG_LOCAL.md)、[NOTICE.md](NOTICE.md) 和 [BUILDING.md](BUILDING.md)。
 
