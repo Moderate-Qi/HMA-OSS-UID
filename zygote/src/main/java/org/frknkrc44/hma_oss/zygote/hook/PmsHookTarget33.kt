@@ -44,7 +44,12 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                     if (UidPermissionVisibility.shouldDeny(
                             callerUid, targetUid, snapshot.uidFilterEnabled, snapshot.uidFilterRevision,
                             { !pms.getPackagesForUid(targetUid!!).isNullOrEmpty() },
-                            { getPackagesForUidLocal(pms, callerUid).any { it in snapshot.scope } },
+                            {
+                                getPackagesForUidLocal(pms, callerUid).any { pkg ->
+                                    snapshot.scope[pkg]?.uidFilterForApp == true &&
+                                            service.isUidFilterEligiblePackage(pkg)
+                                }
+                            },
                         )) {
                         result.result = PackageManager.PERMISSION_DENIED
                     }

@@ -652,7 +652,7 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                             extras?.getBoolean(Intent.EXTRA_REPLACING) != true &&
                             !cache.scope.containsKey(packageName)) {
                             config.set(cache.copy(scope = LinkedHashMap(cache.scope).apply {
-                                put(packageName, cache.defaultConfig!!)
+                                put(packageName, cache.defaultConfig!!.deepCopy())
                             }))
 
                             true
@@ -917,4 +917,13 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
     override fun getUidFilterStatus() = uidPublisher.status
 
     override fun restartUidFilterTargets(): Int = uidPublisher.restartTargets()
+
+    fun isUidFilterEligiblePackage(packageName: String): Boolean =
+        managerWorkMode == Constants.MANAGER_WORK_MODE_OK &&
+                this::dataDir.isInitialized &&
+                packageName in uidPublisher.eligiblePackageSet
+
+    override fun getUidFilterEligiblePackages(): Array<String> = uidPublisher.getEligiblePackages()
+
+    override fun diagnoseUidFilterForPackage(packageName: String): String = uidPublisher.diagnosePackage(packageName)
 }

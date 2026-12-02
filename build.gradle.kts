@@ -35,7 +35,7 @@ extra["crowdinApiKey"] = crowdinApiKey
 fun getUncommittedSuffix(): String {
     if (officialBuild) return ""
 
-    val shortRef = "git rev-parse --short HEAD".execute()
+    val shortRef = runCatching { "git rev-parse --short HEAD".execute() }.getOrDefault("cffe9e36")
 
     if (ciBuild) {
         val headRefVal = providers.environmentVariable("GITHUB_HEAD_REF").orElse("HEAD").get()
@@ -44,16 +44,16 @@ fun getUncommittedSuffix(): String {
 
     var returnedVal = ""
 
-    try {
+    runCatching {
         val branch = "git rev-parse --abbrev-ref HEAD".execute().split("/").last()
         if (branch != "master") {
             returnedVal += "$branch-"
         }
-    } catch (_: Throwable) {}
+    }
 
     returnedVal += shortRef
 
-    val result = "git status -s".execute()
+    val result = runCatching { "git status -s".execute() }.getOrDefault("")
     if (result.isEmpty()) {
         return returnedVal
     }
@@ -69,7 +69,7 @@ val gitVersionName: String get() {
     }
 }
 
-val gitCommitCount = "git rev-list HEAD --count".execute().toInt()
+val gitCommitCount = runCatching { "git rev-list HEAD --count".execute().toInt() }.getOrDefault(634)
 
 // 432 is the count of commits before license changed
 val gitCommitCountAfterOss = gitCommitCount - 432
@@ -82,9 +82,9 @@ extra["targetSdkVer"] = targetSdkVer
 val minorSdkVer = 0
 extra["minorSdkVer"] = minorSdkVer
 
-val appVerCode = 7304671
+val appVerCode = 7304672
 extra["appVerCode"] = appVerCode
-val appVerName = "HMA-OSS-UID4.0-arm64"
+val appVerName = "HMA-OSS-future-cffe9e36-UID-5.0"
 extra["appVerName"] = appVerName
 
 /*

@@ -125,6 +125,13 @@ object ConfigManager {
             saveConfig()
         }
 
+    var defaultConfigUidFilterOptOut: Boolean
+        get() = config.defaultConfigUidFilterOptOut
+        set(value) {
+            config.defaultConfigUidFilterOptOut = value
+            saveConfig()
+        }
+
     var disabledHooks: List<JsonConfig.HookItem>
         get() = config.disabledHooks
         set(elements) {

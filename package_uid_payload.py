@@ -16,9 +16,9 @@ with zipfile.ZipFile(apks[0]) as apk, zipfile.ZipFile(target, 'w', zipfile.ZIP_D
     out.write(root / 'uid-native/install-backend.sh', 'install-backend.sh')
     out.write(root / 'uid-native/restore-backend.sh', 'restore-backend.sh')
     out.writestr('payload/module.prop', '''id=hma_oss_zygisk
-name=HMA-OSS-UID4.0-arm64
-version=HMA-OSS-UID4.0-arm64
-versionCode=7304671
+name=HMA-OSS-future-cffe9e36-UID-5.0
+version=HMA-OSS-future-cffe9e36-UID-5.0
+versionCode=7304672
 minSdkVersion=29
 author=frknkrc44; local scoped UID integration
 description=System service loaded by HMA; optional scoped ARM64 UID filtering

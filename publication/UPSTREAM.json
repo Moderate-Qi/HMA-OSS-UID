@@ -2,9 +2,9 @@
   "project": "HMA-OSS-UID",
   "url": "https://github.com/frknkrc44/HMA-OSS",
   "base_commit": "cffe9e3691fd03f85158a86ba209b59a1dd4d004",
-  "local_version": "HMA-OSS-UID4.0-arm64",
-  "release_asset": "HMA-OSS-UID4.0-arm64.zip",
+  "local_version": "HMA-OSS-future-cffe9e36-UID-5.0",
+  "release_asset": "HMA-OSS-future-cffe9e36-UID-5.0.zip",
   "maintainer": "Moderate-Qi",
-  "prepared": "2026-12-01",
+  "prepared": "2026-12-02",
   "upstream_branch": "future"
 }
