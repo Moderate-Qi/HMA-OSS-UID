@@ -67,7 +67,12 @@ jobs:
         run: ./gradlew :zygote:assembleRelease --stacktrace
 
       - name: Embed backend payload
-        run: python3 package_uid_payload.py
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "== backend apk outputs =="
+          find zygote/build/outputs -name '*.apk' -print
+          python3 package_uid_payload.py 2>&1 | tee embed.log
 
       - name: Build manager
         run: ./gradlew :app:assembleRelease --stacktrace
@@ -88,6 +93,27 @@ jobs:
             --certificate release-input/manager-cert.der \
             --output publication-output/HMA-OSS-oss-179-UID-5.1.zip
           ls -l publication-output
+
+      - name: Diagnostics
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "== apk files =="
+            find . -name '*.apk' -not -path './.gradle/*' -print | head -40
+            echo "== embed.log =="
+            cat embed.log 2>/dev/null || echo "(no embed.log)"
+            echo "== module outputs =="
+            find zygote/build/outputs app/build/outputs -maxdepth 3 -type d 2>/dev/null | head -40
+          } > diag.txt
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diag
+          path: diag.txt
+          if-no-files-found: ignore
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
