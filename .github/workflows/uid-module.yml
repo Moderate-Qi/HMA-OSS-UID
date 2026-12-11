@@ -42,12 +42,12 @@ jobs:
       - name: Generate signing key and local.properties
         run: |
           mkdir -p release-input publication-output
-          keytool -genkeypair -keystore release-input/local-signing.jks -alias hma \
-            -keyalg RSA -keysize 2048 -validity 10000 \
+          keytool -genkeypair -noprompt -keystore release-input/local-signing.jks -alias hma \
+            -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12 \
             -storepass hmabuild -keypass hmabuild \
             -dname "CN=HMA-OSS UID Build, OU=CI, O=HMA-OSS-UID, L=Local, ST=Local, C=CN"
-          keytool -exportcert -keystore release-input/local-signing.jks -alias hma \
-            -file release-input/manager-cert.der
+          keytool -exportcert -noprompt -keystore release-input/local-signing.jks -alias hma \
+            -storepass hmabuild -file release-input/manager-cert.der
           cat > local.properties <<EOF
           sdk.dir=$ANDROID_HOME
           fileDir=$PWD/release-input/local-signing.jks
