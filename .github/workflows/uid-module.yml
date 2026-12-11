@@ -28,15 +28,16 @@ jobs:
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" --install "platform-tools" "build-tools;36.0.0" "ndk;27.2.12479018"
-          "$SDKMANAGER" --install "platforms;android-37.0" || "$SDKMANAGER" --install "platforms;android-37"
+          "$SDKMANAGER" --install "platforms;android-37.2"
           ls "$ANDROID_HOME/platforms"
           ls "$ANDROID_HOME/build-tools"
 
       - name: Normalize platform dirs
         run: |
           cd "$ANDROID_HOME/platforms"
-          if [ -d android-37 ] && [ ! -e android-37.0 ]; then ln -s android-37 android-37.0; fi
-          if [ -d android-37.0 ] && [ ! -e android-37 ]; then ln -s android-37.0 android-37; fi
+          for alias in android-37 android-37.0; do
+            [ -e "$alias" ] || ln -s android-37.2 "$alias"
+          done
           ls
 
       - name: Generate signing key and local.properties

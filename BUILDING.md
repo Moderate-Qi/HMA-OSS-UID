@@ -10,7 +10,7 @@ git submodule update --init --recursive
 
 ## HMA-OSS-oss-179-UID-5.1
 
-环境：JDK 21，Android SDK 37，Build Tools 36.0.0，NDK r27c，Python 3。将 `local.properties.example` 复制为本地 local.properties，并填入本机 SDK 与原签名配置。设置 `JAVA_HOME`、`ANDROID_HOME`、`ANDROID_NDK_HOME`。
+环境：JDK 21，Android SDK 37.2（`platforms;android-37.2`），Build Tools 36.0.0，NDK r27c，Python 3。将 `local.properties.example` 复制为本地 local.properties，并填入本机 SDK 与原签名配置。设置 `JAVA_HOME`、`ANDROID_HOME`、`ANDROID_NDK_HOME`。
 
 构建顺序保留 backend → UID payload → manager 的依赖关系：
 
