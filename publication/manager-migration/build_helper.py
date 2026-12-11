@@ -4,7 +4,8 @@ import os,subprocess
 W=Path(__file__).resolve().parent
 JAVA=Path(os.environ['JAVA_HOME'])
 SDK=Path(os.environ.get('ANDROID_HOME') or os.environ['ANDROID_SDK_ROOT'])
-jar=SDK/'platforms/android-37.0/android.jar'
+_platforms=sorted(SDK.glob('platforms/android-37*/android.jar'))
+jar=_platforms[-1] if _platforms else SDK/'platforms/android-37.0/android.jar'
 suffix='.exe' if os.name=='nt' else ''
 d8=SDK/('build-tools/36.0.0/d8.bat' if os.name=='nt' else 'build-tools/36.0.0/d8')
 for name in ('classes','dex'):(W/name).mkdir(exist_ok=True)

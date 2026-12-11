@@ -35,7 +35,7 @@ extra["crowdinApiKey"] = crowdinApiKey
 fun getUncommittedSuffix(): String {
     if (officialBuild) return ""
 
-    val shortRef = runCatching { "git rev-parse --short HEAD".execute() }.getOrDefault("cffe9e36")
+    val shortRef = runCatching { "git rev-parse --short HEAD".execute() }.getOrDefault("5ccb9a7")
 
     if (ciBuild) {
         val headRefVal = providers.environmentVariable("GITHUB_HEAD_REF").orElse("HEAD").get()
@@ -79,12 +79,12 @@ extra["minSdkVer"] = minSdkVer
 val targetSdkVer = 37
 extra["targetSdkVer"] = targetSdkVer
 
-val minorSdkVer = 0
+val minorSdkVer = 2
 extra["minorSdkVer"] = minorSdkVer
 
-val appVerCode = 7304672
+val appVerCode = 7304800
 extra["appVerCode"] = appVerCode
-val appVerName = "HMA-OSS-future-cffe9e36-UID-5.0"
+val appVerName = "HMA-OSS-oss-179-UID-5.1"
 extra["appVerName"] = appVerName
 
 /*

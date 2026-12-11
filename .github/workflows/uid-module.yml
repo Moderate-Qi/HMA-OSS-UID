@@ -1,0 +1,137 @@
+name: Build UID module
+
+on:
+  push:
+    branches: [ 'build/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install SDK packages
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platform-tools" "build-tools;36.0.0" "ndk;27.2.12479018"
+          "$SDKMANAGER" --install "platforms;android-37.2"
+          ls "$ANDROID_HOME/platforms"
+          ls "$ANDROID_HOME/build-tools"
+
+      - name: Normalize platform dirs
+        run: |
+          cd "$ANDROID_HOME/platforms"
+          for alias in android-37 android-37.0; do
+            [ -e "$alias" ] || ln -s android-37.2 "$alias"
+          done
+          ls
+
+      - name: Generate signing key and local.properties
+        run: |
+          mkdir -p release-input publication-output
+          keytool -genkeypair -noprompt -keystore release-input/local-signing.jks -alias hma \
+            -keyalg RSA -keysize 2048 -validity 10000 -storetype PKCS12 \
+            -storepass hmabuild -keypass hmabuild \
+            -dname "CN=HMA-OSS UID Build, OU=CI, O=HMA-OSS-UID, L=Local, ST=Local, C=CN"
+          keytool -exportcert -noprompt -keystore release-input/local-signing.jks -alias hma \
+            -storepass hmabuild -file release-input/manager-cert.der
+          cat > local.properties <<EOF
+          sdk.dir=$ANDROID_HOME
+          fileDir=$PWD/release-input/local-signing.jks
+          storePassword=hmabuild
+          keyAlias=hma
+          keyPassword=hmabuild
+          localBuild=true
+          EOF
+          chmod +x gradlew
+
+      - name: Build native loader
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
+          python3 build_uid_native.py
+
+      - name: Build backend
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :zygote:assembleRelease --stacktrace 2>&1 | tee backend.log
+
+      - name: Embed backend payload
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "== backend apk outputs =="
+          find zygote/build/outputs -name '*.apk' -print
+          python3 package_uid_payload.py 2>&1 | tee embed.log
+
+      - name: Build manager
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --stacktrace 2>&1 | tee app.log
+
+      - name: Build migration helper
+        run: python3 publication/manager-migration/build_helper.py
+
+      - name: Package module
+        run: |
+          MANAGER=$(ls app/build/outputs/apk/release/*-release.apk | head -n1)
+          BACKEND=$(ls zygote/build/outputs/apk/release/*.apk | head -n1)
+          echo "manager=$MANAGER backend=$BACKEND"
+          python3 publication/package_module.py \
+            --manager "$MANAGER" \
+            --backend "$BACKEND" \
+            --native uid-native/build/arm64-v8a.so \
+            --helper publication/manager-migration/dex/classes.dex \
+            --certificate release-input/manager-cert.der \
+            --output publication-output/HMA-OSS-oss-179-UID-5.1.zip
+          ls -l publication-output
+
+      - name: Diagnostics
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "== apk files =="
+            find . -name '*.apk' -not -path './.gradle/*' -print | head -40
+            echo "== embed.log =="
+            cat embed.log 2>/dev/null || echo "(no embed.log)"
+            echo "== app.log tail =="
+            tail -n 120 app.log 2>/dev/null || echo "(no app.log)"
+            echo "== backend.log tail =="
+            tail -n 40 backend.log 2>/dev/null || echo "(no backend.log)"
+            echo "== module outputs =="
+            find zygote/build/outputs app/build/outputs -maxdepth 3 -type d 2>/dev/null | head -40
+          } > diag.txt
+
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diag
+          path: diag.txt
+          if-no-files-found: ignore
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: hma-oss-uid-5.1
+          path: |
+            publication-output/*.zip
+            app/build/outputs/apk/release/*.apk
+            zygote/build/outputs/apk/release/*.apk
+          if-no-files-found: error

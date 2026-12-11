@@ -2,7 +2,7 @@
 
 在 HMA-OSS 中集成 UID 过滤，让应用列表隐藏和 UID 查询隐藏共同使用一套规则。选择作用应用、配置隐藏列表后，UID 过滤自动跟随，管理起来更直接。
 
-基于版本：**HMA-OSS future `cffe9e36`**。增强维护：[Moderate-Qi](https://github.com/Moderate-Qi)。
+基于版本：**HMA-OSS `oss-179`（future 分支 `5ccb9a7`）**。增强维护：[Moderate-Qi](https://github.com/Moderate-Qi)。
 
 ## 相比原版增加
 
@@ -11,23 +11,23 @@
 - **默认开启，独立开关。** 支持在全局总开关下为单个应用与“默认隐藏配置”独立开关 UID 过滤，手动关闭后持久保留用户控制权；修改后关闭并重开目标应用即刻生效。
 - **实时状态与三段排序。** 开启总开关后，应用管理列表直接区分 `✅❌隐藏已启用，UID过滤并未启用`（置顶按名称排）与 `✅✅隐藏已启用，UID过滤也已启用`（居中按名称排），未启用隐藏的应用位于底部按名称排序；无法启用时弹出 3 秒提示说明真实原因（系统应用 / 无有效目标 / 超 128 规则上限等）。
 - **开机自动恢复。** 系统就绪后恢复规则与开关状态，配合后台重试处理服务启动时序。
-- **管理器与后端完整刷入包。** 在 SukiSU Nova 中刷入 ZIP，一次完成配套更新，管理器标题为 `HMA-OSS UID`，模块列表显示 `HMA-OSS-future-cffe9e36-UID-5.0`。
+- **管理器与后端完整刷入包。** 在 SukiSU Nova 中刷入 ZIP，一次完成配套更新，管理器标题为 `HMA-OSS UID`，模块列表显示 `HMA-OSS-oss-179-UID-5.1`。
 - **管理器配置迁移。** 签名切换时备份原管理器配置，安装配套管理器后恢复配置，并提供恢复入口。
 
 ## 上游更新
 
-当前底包为官方 `future` 分支最新提交 `cffe9e36`，在 UID 4.0 权限查询可见性联动基础上全面升级 UID 5.0 精细化管控：新增每应用及默认配置独立 UID 过滤开关、列表真实生效状态分色展示与三分组排序、128 规则/系统应用原因精准弹窗诊断、共享 UID 伴生包与 Android 15+ `checkUidPermission` 一致性修复；原有进程启动时装载规则、开机恢复和管理器配置迁移继续完整保留。
+当前底包取自官方 `future` 分支提交 `5ccb9a7`，已包含正式版 `oss-179` 的全部改动：ContentProvider 查询/调用钩子重写（`call` 鉴权、`LIST_*` 替换、重复名称与字面量解析）、广播入队与事件移除流程优化、设备管理/使用统计/应用待机钩子修复、输入法 `_id` 生成与 subtype 列表修正、PSP 包装类按 `A17Q3`/`A18` 拆分、AndroidVMTools 更新、SDK 37 设备的 Vold 数据隔离移植，以及 UID 校验 IPC 缓存与异常处理。UID 侧的每应用独立开关、三段排序、诊断弹窗、开机恢复与管理器配置迁移保持完整，并适配上游 `getPackagesForUidLocal(callingUid)` 新签名。
 
 ## 使用方式
 
-1. 从本仓库 Releases 下载 `HMA-OSS-future-cffe9e36-UID-5.0.zip`，在 SukiSU Nova 中刷入并重启。
+1. 从本仓库 Releases 下载 `HMA-OSS-oss-179-UID-5.1.zip`，在 SukiSU Nova 中刷入并重启。
 2. 打开配套 `HMA-OSS UID` 管理器，按日常需求设置作用应用和隐藏列表。
 3. 在“设置”中开启或关闭全局“UID 过滤”总开关，并查看真实的已配置应用总数；在“默认隐藏配置”中可配置新装应用的默认 UID 过滤开关。
 4. 在“应用管理”中查看每个应用的 `✅✅` / `✅❌` 真实状态，点进详情即可在“伪装安装来源”下方独立开关“UID过滤”，调整后关闭并重新启动目标应用即可生效（无需重启手机）。
 
 ## 历史实测环境与截图
 
-以下环境及截图来自历史版本；UID 5.0 实测反馈与更新说明查看 Release 日志。
+以下环境及截图来自历史版本；UID 5.1 实测反馈与更新说明查看 Release 日志。
 
 小米 14 Ultra，HyperOS 3.0.5.0，Android 16，SukiSU Ultra v4.3.0 / 41131-6（LKM），Zygisk Next 1.5.2（864），LSPosed 2.2.1（7912）。系统原始安全补丁日期为 2025-11-01。
 
@@ -75,7 +75,7 @@
 
 ## 来源、版权与许可证
 
-上游项目：[future cffe9e36；frknkrc44、Kr328、Vladimir Kozelkov 及原项目贡献者](https://github.com/frknkrc44/HMA-OSS)。功能增强、集成和文档由 Moderate-Qi 维护，保留原作者署名与第三方版权记录。
+上游项目：[oss-179 / future 5ccb9a7；frknkrc44、Kr328、Vladimir Kozelkov 及原项目贡献者](https://github.com/frknkrc44/HMA-OSS)。功能增强、集成和文档由 Moderate-Qi 维护，保留原作者署名与第三方版权记录。
 
 [AGPL-3.0](LICENSE.md)，UID 与 Loader 组件分别保留 [Apache-2.0](uid-native/UID-LICENSE) 和 [MIT](uid-native/LOADER-LICENSE)。具体修改、来源和构建入口见 [CHANGELOG_LOCAL.md](CHANGELOG_LOCAL.md)、[NOTICE.md](NOTICE.md) 和 [BUILDING.md](BUILDING.md)。
 
