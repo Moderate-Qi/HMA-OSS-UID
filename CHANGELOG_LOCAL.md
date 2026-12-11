@@ -1,5 +1,14 @@
 # 增强更新记录
 
+## HMA-OSS-oss-179-UID-5.1
+
+基于 HMA-OSS 官方 `future` 分支提交 `5ccb9a7d72e8c9b92eab2fdb107d9b5ef4b1d736`（含正式版 `oss-179`）构建。
+
+- 同步上游 72 个提交，涵盖 ContentProvider 查询/调用钩子重写、广播入队与事件移除优化、设备管理/使用统计/应用待机钩子修复、输入法 `_id` 与 subtype 修正、PSP 包装类拆分（A17Q3/A18）、AndroidVMTools 更新、SDK 37 Vold 数据隔离移植，以及 UID 校验 IPC 缓存与异常处理。
+- 适配上游 `getPackagesForUidLocal(callingUid)` 新签名，`IPackageManagerBase.checkUidPermission` 钩子改走基类 API；保留 `checkUidPermission` 的 Android 15+ 一致性处理。
+- 沿用 UID 5.0 的每应用/默认配置独立开关、三段排序与真实状态、原因诊断弹窗、开机恢复和管理器配置迁移。
+- 管理器、后端与模块统一显示 `HMA-OSS-oss-179-UID-5.1`，`versionCode` 提升至 7304800。
+
 ## HMA-OSS-future-cffe9e36-UID-5.0
 
 基于 HMA-OSS 官方 `future` 分支最新提交 `cffe9e3691fd03f85158a86ba209b59a1dd4d004` 构建。
