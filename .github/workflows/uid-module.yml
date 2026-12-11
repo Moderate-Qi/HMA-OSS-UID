@@ -64,7 +64,10 @@ jobs:
           python3 build_uid_native.py
 
       - name: Build backend
-        run: ./gradlew :zygote:assembleRelease --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :zygote:assembleRelease --stacktrace 2>&1 | tee backend.log
 
       - name: Embed backend payload
         shell: bash
@@ -75,7 +78,10 @@ jobs:
           python3 package_uid_payload.py 2>&1 | tee embed.log
 
       - name: Build manager
-        run: ./gradlew :app:assembleRelease --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease --stacktrace 2>&1 | tee app.log
 
       - name: Build migration helper
         run: python3 publication/manager-migration/build_helper.py
@@ -103,6 +109,10 @@ jobs:
             find . -name '*.apk' -not -path './.gradle/*' -print | head -40
             echo "== embed.log =="
             cat embed.log 2>/dev/null || echo "(no embed.log)"
+            echo "== app.log tail =="
+            tail -n 120 app.log 2>/dev/null || echo "(no app.log)"
+            echo "== backend.log tail =="
+            tail -n 40 backend.log 2>/dev/null || echo "(no backend.log)"
             echo "== module outputs =="
             find zygote/build/outputs app/build/outputs -maxdepth 3 -type d 2>/dev/null | head -40
           } > diag.txt
