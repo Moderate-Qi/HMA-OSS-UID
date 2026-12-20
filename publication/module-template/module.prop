@@ -1,9 +1,10 @@
 id=hma_oss_zygisk
-name=HMA-OSS-future-cffe9e36-UID-5.0
-version=HMA-OSS-future-cffe9e36-UID-5.0
-versionCode=7304672
+name=HMA-OSS-master-179-UID-7.3
+version=HMA-OSS-master-179-UID-7.3
+versionCode=7304679
 minSdkVersion=29
-author=frknkrc44; local scoped UID integration
+author=frknkrc44 & Moderate-Qi
+updateJson=https://moderate-qi.github.io/updates/hma-oss-uid/update.json
 description=System service loaded by HMA; optional scoped ARM64 UID filtering
 entrypoint=org.frknkrc44.hma_oss.zygote.ZygoteEntry
 attachNativeLibs=false

@@ -31,7 +31,6 @@ import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_CRASHED
 import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_LOADING
 import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_NO_HOOKS
 import icu.nullptr.hidemyapplist.common.Constants.MANAGER_WORK_MODE_UNKNOWN
-import icu.nullptr.hidemyapplist.data.fetchLatestUpdate
 import icu.nullptr.hidemyapplist.service.PrefManager
 import icu.nullptr.hidemyapplist.service.ServiceClient
 import icu.nullptr.hidemyapplist.ui.util.ThemeUtils.attrDrawable
@@ -251,6 +250,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
 
+        with(binding.mqCheck) {
+            text1.text = getString(R.string.mq_check) + "  ·  Moderate-Qi"
+            icon.setImageResource(R.drawable.baseline_refresh_24)
+            root.setOnClickListener { app.moderateqi.updates.MQCenter.open(requireContext(), false) }
+        }
+        with(binding.mqTip) {
+            text1.text = getString(R.string.mq_tip)
+            icon.setImageResource(R.drawable.volunteer_activism_24px)
+            root.setOnClickListener { app.moderateqi.updates.MQCenter.open(requireContext(), true) }
+        }
+
         with(binding.navAbout) {
             text1.text = getString(R.string.title_about)
             icon.setImageResource(R.drawable.outline_info_24)
@@ -358,11 +368,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                     }
                     setStatusIcon(image)
 
-                    val versionNameSimple = if (isVersionMismatch) {
-                        "${ServiceClient.serviceVersionName} - ${BuildConfig.VERSION_NAME}"
-                    } else {
-                        ServiceClient.serviceVersionName
-                    }
+                    val versionNameSimple = ServiceClient.serviceVersionName
                     moduleStatus.text =
                         getString(R.string.home_xposed_activated, versionNameSimple)
                     root.setOnLongClickListener {
@@ -411,7 +417,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             return
         }
 
-        loadUpdateDialog()
     }
 
     private fun loadEnableInternetDialog() {
@@ -421,43 +426,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             .setMessage(R.string.settings_enable_internet_summary)
             .setPositiveButton(R.string.yes) { _, _ ->
                 PrefManager.enableInternet = ENABLE_INTERNET_ON
-                loadUpdateDialog()
-            }
+                    }
             .setNegativeButton(R.string.no) { _, _ ->
                 PrefManager.enableInternet = ENABLE_INTERNET_OFF
             }
             .show()
-    }
-
-    private fun loadUpdateDialog() {
-        if (PrefManager.enableInternet != ENABLE_INTERNET_ON ||
-            hmaApp.updateDialogSkipped || PrefManager.disableUpdate || isTestBuild) {
-            return
-        }
-
-        fetchLatestUpdate { updateInfo ->
-            if (updateInfo.versionName != BuildConfig.VERSION_NAME) {
-                withContext(Dispatchers.Main) {
-                    MaterialAlertDialogBuilder(requireContext())
-                        .setCancelable(false)
-                        .setTitle(getString(R.string.home_new_update, updateInfo.versionName))
-                        .setMessage(updateInfo.content)
-                        .setPositiveButton(getString(R.string.home_update, updateInfo.versionName)) { _, _ ->
-                            startActivity(
-                                Intent(
-                                    Intent.ACTION_VIEW,
-                                    updateInfo.downloadUrl.toUri()
-                                )
-                            )
-                        }
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .setOnDismissListener {
-                            hmaApp.updateDialogSkipped = true
-                        }
-                        .show()
-                }
-            }
-        }
     }
 
     private fun onMenuOptionSelected(item: MenuItem) {

@@ -376,12 +376,15 @@ void companion(int client) {
     int listener=-1;
     try {
         Hello hello{};ucred peer{};socklen_t length=sizeof(peer);
-        if(!transfer(client,&hello,sizeof(hello),false)||hello.version!=3||hello.hiddenCount>128||hello.uid%100000<10000||hello.uid%100000>19999)return;
+        constexpr uint32_t firstAppId=10000, lastAppId=19999;
+        if(!transfer(client,&hello,sizeof(hello),false)||hello.version!=3||hello.uid%100000<firstAppId||hello.uid%100000>lastAppId)return;
+        // Reject impossible lengths before allocation. Every other app UID in this user is valid.
+        if(hello.hiddenCount>lastAppId-firstAppId)return;
         if(getsockopt(client,SOL_SOCKET,SO_PEERCRED,&peer,&length)||(peer.pid!=int(hello.pid)&&peer.uid!=0))return;
         Identity identity;if(!status(hello.tid,identity)||identity.tgid!=int(hello.pid)||(identity.uid!=0&&identity.uid!=int(hello.uid)))return;
         std::vector<uint32_t> hidden(hello.hiddenCount);
         if(!hidden.empty()&&!transfer(client,hidden.data(),hidden.size()*sizeof(uint32_t),false))return;
-        for(auto uid:hidden)if(uid==hello.uid||uid/100000!=hello.uid/100000||uid%100000<10000||uid%100000>19999)return;
+        for(auto uid:hidden)if(uid==hello.uid||uid/100000!=hello.uid/100000||uid%100000<firstAppId||uid%100000>lastAppId)return;
         Session session;if(!session.prepare(hello.tid,std::move(hidden)))return;
         char ready='R';if(!transfer(client,&ready,1,true))return;
         char byte=0;alignas(cmsghdr) char control[CMSG_SPACE(sizeof(int))]{};

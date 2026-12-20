@@ -74,6 +74,8 @@
                     android:id="@+id/nav_settings"
                     layout="@layout/view_home_item" />
 
+                <include android:id="@+id/mq_check" layout="@layout/view_home_item" />
+                <include android:id="@+id/mq_tip" layout="@layout/view_home_item" />
                 <include
                     android:id="@+id/nav_about"
                     layout="@layout/view_home_item" />

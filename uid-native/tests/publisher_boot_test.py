@@ -21,7 +21,7 @@ host_source = publisher.read_text(encoding='utf-8').replace(
 stubs = {
     'AppInfo.kt': '''package android.content.pm
 class ApplicationInfo(val uid: Int, val packageName: String, val flags: Int = 0) {
-    companion object { const val FLAG_SYSTEM = 1 }
+    companion object { const val FLAG_SYSTEM = 1; const val FLAG_UPDATED_SYSTEM_APP = 128 }
 }
 ''',
     'AndroidOs.kt': '''package android.os
@@ -50,7 +50,9 @@ object BuildConfig {
 ''',
     'Utils.kt': '''package icu.nullptr.hidemyapplist.common
 import org.frknkrc44.hma_oss.zygote.service.Pms
+object Constants { const val MANAGER_WORK_MODE_OK = 1 }
 object Utils {
+    fun android.content.pm.ApplicationInfo.isSystemApp() = flags and 129 != 0
     fun <T> binderLocalScope(block: () -> T): T = block()
     fun Pms.getInstalledApplicationsCompat(flags: Long, user: Int) = apps.also { calls++ }
 }
@@ -58,13 +60,15 @@ object Utils {
     'Service.kt': '''package org.frknkrc44.hma_oss.zygote.service
 import android.content.pm.ApplicationInfo
 class Config(var uidFilterEnabled: Boolean = true, var uidFilterRevision: Int = 3) {
-    val scope = setOf("caller")
+    class Entry(val uidFilterForApp: Boolean = true)
+    val scope = mapOf("caller" to Entry())
 }
 class Pms {
     var calls = 0
     val apps = listOf(ApplicationInfo(10050, "caller"), ApplicationInfo(10051, "hidden"))
 }
 class HMAService {
+    fun getManagerWorkMode() = 1
     @JvmField var config = Config()
     fun getConfig() = config
     val pms = Pms()

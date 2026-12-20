@@ -13,6 +13,16 @@ hma_mm_command() {
     output="$("$@" 2>&1)"
     status=$?
     printf '%s\n' "$output"
+    # Android reports a successful install with warnings using a nonzero exit code.
+    if [ "$status" -ne 0 ] && [ "$1" = pm ]; then
+        case "$2" in
+            install|install-commit)
+                if printf '%s\n' "$output" | grep -Fx 'Completed with warning(s)' >/dev/null; then
+                    return 0
+                fi
+                ;;
+        esac
+    fi
     return "$status"
 }
 
@@ -53,9 +63,13 @@ hma_mm_installed() {
 }
 
 hma_mm_users() {
-    local candidate
-    for candidate in $(pm list users | sed -n 's/.*UserInfo{\([0-9][0-9]*\):.*/\1/p'); do
-        hma_mm_installed "$candidate" && echo "$candidate"
+    local candidate listing candidates packages
+    listing="$(hma_mm_command pm list users)" || return 1
+    candidates="$(printf '%s\n' "$listing" | sed -n 's/.*UserInfo{\([0-9][0-9]*\):.*/\1/p')"
+    [ -n "$candidates" ] || return 1
+    for candidate in $candidates; do
+        packages="$(pm list packages --user "$candidate" "$HMA_MM_PKG" 2>&1)" || return 1
+        printf '%s\n' "$packages" | grep -Fx "package:$HMA_MM_PKG" >/dev/null && echo "$candidate"
     done
     return 0
 }
@@ -202,7 +216,7 @@ hma_mm_on_exit() {
 
 hma_install_manager() {
     local apk="$1" output user
-    HMA_MM_USERS="$(hma_mm_users)"
+    HMA_MM_USERS="$(hma_mm_users)" || abort "! Cannot enumerate Android users; existing manager and data retained"
     HMA_MM_FIRST="$(printf '%s\n' "$HMA_MM_USERS" | head -n 1)"
     if [ -z "$HMA_MM_FIRST" ]; then
         ui_print "- Installing HMA manager for user 0"
@@ -217,6 +231,15 @@ hma_install_manager() {
     printf '%s\n' "$output"
     printf '%s\n' "$output" | grep -F 'INSTALL_FAILED_UPDATE_INCOMPATIBLE' >/dev/null || \
         abort "! HMA manager update failed; existing app and configuration retained"
+    # Credential-encrypted data cannot be completely backed up for locked users.
+    for user in $HMA_MM_USERS; do
+        output="$(hma_mm_command am get-started-user-state "$user")" || \
+            abort "! Cannot check user $user; existing manager and data retained"
+        case "$output" in
+            RUNNING_UNLOCKED*) ;;
+            *) abort "! Unlock Android user $user before signature migration; existing manager and data retained" ;;
+        esac
+    done
     ui_print "- Signature migration: backing up HMA manager and configuration"
     hma_mm_backup >> "$MODPATH/manager-migration.log" 2>&1 || hma_mm_fail backup
     ui_print "- Backup verified: $HMA_MM_BACKUP"

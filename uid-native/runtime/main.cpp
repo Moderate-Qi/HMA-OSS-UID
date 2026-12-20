@@ -36,6 +36,17 @@ const char *get_package_name(const char *data_dir, const char *process_name) {
     return package_name;
 }
 
+void ZygoteLoaderModule::preSpecializeCommon(const char *package_name, const char *process_name) {
+    RAIIFD<true> module_dir(api->getModuleDir()); // keep alive during preSpecialize
+    if (!module_dir.isValid()) {
+        LOGE("skip injecting into %s - failed to get module dir", process_name);
+        return;
+    }
+
+    tryLoadDex(module_dir, package_name, process_name);
+    callJavaPreSpecialize();
+}
+
 void ZygoteLoaderModule::preAppSpecialize(zygisk::AppSpecializeArgs *args) {
     if (!(args->is_child_zygote && *args->is_child_zygote)) uidFilter.prepare(api, args->uid);
     RAIIStr process_name = get_string_data(env, args->nice_name);
@@ -51,9 +62,7 @@ void ZygoteLoaderModule::preAppSpecialize(zygisk::AppSpecializeArgs *args) {
         return;
     }
 
-    RAIIFD module_dir = api->getModuleDir(); // keep alive during preSpecialize
-    tryLoadDex(module_dir, package_name, process_name);
-    callJavaPreSpecialize();
+    preSpecializeCommon(package_name, process_name);
 }
 
 void ZygoteLoaderModule::postAppSpecialize(const zygisk::AppSpecializeArgs *args) {
@@ -62,9 +71,7 @@ void ZygoteLoaderModule::postAppSpecialize(const zygisk::AppSpecializeArgs *args
 }
 
 void ZygoteLoaderModule::preServerSpecialize(zygisk::ServerSpecializeArgs *args) {
-    RAIIFD module_dir = api->getModuleDir(); // keep alive during preSpecialize
-    tryLoadDex(module_dir, PACKAGE_SYSTEM_SERVER, PROCESS_SYSTEM_SERVER);
-    callJavaPreSpecialize();
+    preSpecializeCommon(PACKAGE_SYSTEM_SERVER, PROCESS_SYSTEM_SERVER);
 }
 
 void ZygoteLoaderModule::postServerSpecialize(const zygisk::ServerSpecializeArgs *args) {

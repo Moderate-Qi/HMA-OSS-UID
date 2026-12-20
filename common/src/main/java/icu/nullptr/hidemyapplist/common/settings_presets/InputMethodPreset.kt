@@ -11,13 +11,15 @@ class InputMethodPreset : BasePreset(NAME) {
     override val settingsKVPairs = listOf(
         ReplacementItem(
             Settings.Secure.DEFAULT_INPUT_METHOD,
-            "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+            null,
             Constants.SETTINGS_SECURE,
+            connectToHook = true,
         ),
         ReplacementItem(
-            Settings.Secure.TTS_DEFAULT_SYNTH,
-            "com.google.android.tts",
+            Settings.Secure.ENABLED_INPUT_METHODS,
+            null,
             Constants.SETTINGS_SECURE,
-        ),
+            connectToHook = true,
+        )
     )
 }

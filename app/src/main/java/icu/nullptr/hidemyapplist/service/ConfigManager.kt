@@ -62,6 +62,13 @@ object ConfigManager {
             config.detailLog = value
         }
 
+    var inputMethodPresetComponent: String?
+        get() = config.inputMethodPresetComponent
+        set(value) {
+            config.inputMethodPresetComponent = value
+            saveConfig()
+        }
+
     var uidFilterEnabled: Boolean
         get() = config.uidFilterEnabled && config.uidFilterRevision == 3
         set(value) {

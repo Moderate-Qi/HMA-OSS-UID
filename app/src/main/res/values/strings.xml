@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_input_method_preset_title">Input method shown by the preset</string>
+    <string name="settings_input_method_preset_summary">Choose the installed keyboard shown to apps that use the input method preset. This does not change your real keyboard.</string>
+    <string name="settings_input_method_auto">Automatically choose an installed system keyboard</string>
+    <string name="settings_input_method_missing">Selected keyboard is not installed: %1$s</string>
+    <string name="settings_input_method_saved">Saved. Restart the affected apps to refresh their view.</string>
     <string name="uid_filter_per_app">UID filtering</string>
     <string name="uid_filter_per_app_single_summary">Takes effect after closing and reopening the target app</string>
     <string name="uid_filter_per_app_bulk_summary">Enabled with app hiding by default (takes effect after target restart)</string>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="mq_check">检查更新</string>
+    <string name="mq_tip">打赏</string>
+    <string name="mq_voluntary">"这是 Moderate-Qi 的微信打赏收款码。用得顺手的话，欢迎请我喝杯奶茶 🧋
+打赏纯属自愿，不影响任何功能。
+完成捐赠后可加入内部QQ群：1138039389，加入时附带捐赠用的微信名用于审核"</string>
+    <string name="mq_code">提取码 %1$s</string>
+    <string name="mq_site">查看历史版本与下载渠道</string>
+    <string name="mq_error">暂时无法检查更新，请稍后重试。</string>
+    <string name="mq_no_log">无法加载更新日志。</string>
+    <string name="mq_none">目前尚无公开版本。</string>
+    <string name="mq_blocked">框架版本较低，请先核对兼容性。</string>
+    <string name="mq_new">发现新版本 · %1$s</string>
+    <string name="mq_current">暂无更新 · 公开版本 %1$s</string>
+    <string name="mq_local">当前版本 · %1$s</string>
+    <string name="mq_loading">正在检查…</string>
+    <string name="mq_back">返回</string>
+    <string name="mq_author">NEORUAA &amp; Moderate-Qi</string>
+    <string name="mq_tip_hint">自愿支持 Moderate-Qi</string>
+</resources>

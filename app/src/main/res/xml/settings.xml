@@ -72,6 +72,12 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/settings_module">
+        <Preference
+            android:key="inputMethodPreset"
+            android:persistent="false"
+            app:singleLineTitle="false"
+            android:title="@string/settings_input_method_preset_title"
+            android:summary="@string/settings_input_method_preset_summary" />
         <SwitchPreferenceCompat
             android:key="uidFilterSwitch"
             android:title="UID 过滤"

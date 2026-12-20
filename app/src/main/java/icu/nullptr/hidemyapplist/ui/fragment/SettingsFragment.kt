@@ -1,10 +1,15 @@
 package icu.nullptr.hidemyapplist.ui.fragment
 
 import android.content.Intent
+import android.content.Context
+import android.content.ComponentName
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.text.TextUtils
 import android.view.View
+import android.view.inputmethod.InputMethodInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
@@ -23,6 +28,7 @@ import dev.androidbroadcast.vbpd.viewBinding
 import icu.nullptr.hidemyapplist.MyApp.Companion.hmaApp
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.JsonConfig
+import icu.nullptr.hidemyapplist.common.InputMethodSelection
 import icu.nullptr.hidemyapplist.common.OSUtils
 import icu.nullptr.hidemyapplist.common.PropertyUtils
 import icu.nullptr.hidemyapplist.data.AppConstants
@@ -276,6 +282,56 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
         private var uidChanging = false
         private var uidStatusJob: Job? = null
 
+        private fun installedInputMethods(): List<InputMethodInfo> = runCatching {
+            (requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+                .inputMethodList.sortedBy { it.id }
+        }.getOrDefault(emptyList())
+
+        private fun configureInputMethodPreset() {
+            val pref = findPreference<Preference>("inputMethodPreset") ?: return
+            fun label(info: InputMethodInfo): String = runCatching {
+                info.loadLabel(requireContext().packageManager).toString()
+            }.getOrDefault(info.packageName)
+            fun refresh() {
+                val methods = installedInputMethods()
+                val stored = ConfigManager.inputMethodPresetComponent
+                val component = stored?.let(ComponentName::unflattenFromString)
+                val selected = methods.firstOrNull { it.component == component }
+                val status = if (stored != null) {
+                    selected?.let { "${label(it)} (${it.packageName})" }
+                        ?: getString(R.string.settings_input_method_missing, stored)
+                } else {
+                    val current = Settings.Secure.getString(requireContext().contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+                    val auto = InputMethodSelection.choose(methods, null, current)
+                    getString(R.string.settings_input_method_auto) + (auto?.let { "：${label(it)} (${it.packageName})" } ?: "")
+                }
+                pref.summary = getString(R.string.settings_input_method_preset_summary) + "\n" + status
+            }
+            refresh()
+            pref.setOnPreferenceClickListener {
+                val methods = installedInputMethods()
+                val selected = ConfigManager.inputMethodPresetComponent?.let(ComponentName::unflattenFromString)
+                val entries = arrayOf(getString(R.string.settings_input_method_auto)) +
+                    methods.map { "${label(it)}\n${it.component.flattenToShortString()}" }
+                val checked = if (selected == null) 0 else methods.indexOfFirst { it.component == selected }.let { if (it < 0) -1 else it + 1 }
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.settings_input_method_preset_title)
+                    .setSingleChoiceItems(entries, checked) { dialog, which ->
+                        if (ServiceClient.serviceVersion == 0) {
+                            showToast(R.string.home_xposed_service_off)
+                        } else {
+                            ConfigManager.inputMethodPresetComponent = if (which == 0) null else methods[which - 1].component.flattenToString()
+                            refresh()
+                            showToast(R.string.settings_input_method_saved)
+                        }
+                        dialog.dismiss()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+                true
+            }
+        }
+
         private fun configureUidFilter() {
             val toggle = findPreference<SwitchPreferenceCompat>("uidFilterSwitch") ?: return
             toggle.isChecked = ConfigManager.uidFilterEnabled
@@ -359,6 +415,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             setPreferencesFromResource(R.xml.settings, rootKey)
 
             configureUidFilter()
+            configureInputMethodPreset()
 
             findPreference<ListPreference>("language")?.let {
                 val userLocale = getLocale()

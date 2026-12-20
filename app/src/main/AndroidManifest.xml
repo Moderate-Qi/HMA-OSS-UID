@@ -102,5 +102,6 @@
             android:authorities="${applicationId}.ServiceProvider"
             android:exported="false" />
 
+        <activity android:name="app.moderateqi.updates.MQCenter" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:exported="false"/>
     </application>
 </manifest>

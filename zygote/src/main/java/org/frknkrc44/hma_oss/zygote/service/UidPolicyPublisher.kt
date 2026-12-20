@@ -241,11 +241,6 @@ class UidPolicyPublisher(
                             configured.forEach { recordPackageDiagnostic(diagnostics, it, "NO_HIDDEN_TARGETS") }
                             continue
                         }
-                        if (hidden.size > 128) {
-                            val r = "OVER_UID_LIMIT:${hidden.size}"
-                            configured.forEach { recordPackageDiagnostic(diagnostics, it, r) }
-                            continue
-                        }
                         configured.forEach {
                             newAffected.add(it to user)
                             publishedPackages.add(it)

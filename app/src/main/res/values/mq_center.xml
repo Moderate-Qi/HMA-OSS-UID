@@ -1,0 +1,19 @@
+<resources>
+    <string name="mq_check">Check for updates</string>
+    <string name="mq_tip">Buy me tea</string>
+    <string name="mq_voluntary">"This is the WeChat tip code for Moderate-Qi. Enjoying the app? Tea is welcome! Tips are voluntary and never affect features.
+完成捐赠后可加入内部QQ群：1138039389，加入时附带捐赠用的微信名用于审核"</string>
+    <string name="mq_code">Access code %1$s</string>
+    <string name="mq_site">View release history</string>
+    <string name="mq_error">Could not connect. Try again later.</string>
+    <string name="mq_no_log">Release notes could not be loaded.</string>
+    <string name="mq_none">No public release yet.</string>
+    <string name="mq_blocked">This release requires a newer framework.</string>
+    <string name="mq_new">New version · %1$s</string>
+    <string name="mq_current">No newer release · Public version %1$s</string>
+    <string name="mq_local">Installed · %1$s</string>
+    <string name="mq_loading">Checking…</string>
+    <string name="mq_back">Back</string>
+    <string name="mq_author">NEORUAA &amp; Moderate-Qi</string>
+    <string name="mq_tip_hint">Optional support via WeChat</string>
+</resources>

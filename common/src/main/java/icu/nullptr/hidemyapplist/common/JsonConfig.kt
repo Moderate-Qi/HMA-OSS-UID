@@ -23,6 +23,9 @@ data class JsonConfig(
     /** Remembers an explicit user opt-out for defaultConfig's UID filtering across enableHide toggles. */
     var defaultConfigUidFilterOptOut: Boolean = false,
 
+    /** Null selects an installed system input method automatically. */
+    var inputMethodPresetComponent: String? = null,
+
     /**
      * Enable/disable error-only logging
      *

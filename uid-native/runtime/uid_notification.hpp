@@ -27,7 +27,7 @@ inline bool transfer(int socket, void* data, size_t size, bool sending) {
 }
 inline bool prepare(int socket,uint32_t uid,const std::vector<uint32_t>& hidden={}) {
     Hello hello{3,uint32_t(getpid()),uint32_t(gettid()),uid,uint32_t(hidden.size())};char ready=0;
-    return hidden.size()<=128&&transfer(socket,&hello,sizeof(hello),true)&&
+    return transfer(socket,&hello,sizeof(hello),true)&&
         (hidden.empty()||transfer(socket,const_cast<uint32_t*>(hidden.data()),hidden.size()*sizeof(uint32_t),true))&&
         transfer(socket,&ready,1,false)&&ready=='R';
 }

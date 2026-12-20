@@ -114,6 +114,7 @@ android {
     namespace = rootProject.extra["appPackageName"] as String
 
     defaultConfig {
+        testInstrumentationRunner = "org.frknkrc44.hma_oss.InputMethodPresetInstrumentation"
         buildConfigField("String[]", "SUPPORTED_LOCALES", generateSupportedLocales())
     }
 
